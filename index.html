@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 Cineflix Generator V14</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Bebas+Neue&family=Rajdhani:wght@600;700&display=swap');</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--dark:#060610;--panel:#0d0d1a;--border:rgba(255,255,255,0.07);--orange:#ff6a00;--text:#dde0f0;--muted:#484860;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);font-family:'Hind Siliguri',sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+/* TOPBAR */
+.topbar{background:linear-gradient(90deg,#0a0a18,#160f28,#0a0a18);border-bottom:1px solid rgba(255,106,0,0.25);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.tlogo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;background:linear-gradient(90deg,#ff6a00,#f5c518,#ff6a00);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite;}
+.tsub{font-family:'Rajdhani',sans-serif;font-size:10px;color:var(--muted);letter-spacing:3px;}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:300px 1fr;flex:1;overflow:hidden;height:calc(100vh - 46px);}
+
+/* SIDEBAR */
+.sidebar{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding-bottom:30px;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,106,0,0.3);border-radius:2px;}
+.sec{padding:10px 13px;border-bottom:1px solid var(--border);}
+.sec-title{font-family:'Rajdhani',sans-serif;font-size:10px;letter-spacing:3px;color:var(--orange);text-transform:uppercase;margin-bottom:8px;}
+
+/* Pills */
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
+.pill{padding:3px 9px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);color:#888;transition:all 0.2s;font-family:'Hind Siliguri',sans-serif;}
+.pill:hover{border-color:var(--orange);color:var(--orange);}
+.pill.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+
+/* Inputs */
+label{display:block;font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:3px;font-family:'Rajdhani',sans-serif;font-weight:700;text-transform:uppercase;}
+input[type=text]{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:7px;padding:7px 10px;color:var(--text);font-family:'Hind Siliguri',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;}
+input:focus{border-color:var(--orange);}
+.f{margin-bottom:8px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* Type buttons */
+.tbtns{display:flex;gap:4px;flex-wrap:wrap;}
+.tbtn{flex:1;padding:6px 2px;border:1px solid rgba(255,255,255,0.08);border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;transition:all 0.2s;}
+.tbtn.on{background:linear-gradient(135deg,#ff6a00,#ee0979);border-color:transparent;color:#fff;}
+
+/* Theme dots */
+.tdots{display:flex;flex-wrap:wrap;gap:7px;}
+.tdot{width:25px;height:25px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform 0.2s,border-color 0.2s;}
+.tdot.on{border-color:#fff;transform:scale(1.25);}
+
+/* Toggle */
+.trow{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.trow-label{font-size:12px;color:var(--text);}
+.tog{width:38px;height:20px;border-radius:10px;background:rgba(255,255,255,0.08);cursor:pointer;position:relative;transition:background 0.3s;flex-shrink:0;}
+.tog.on{background:linear-gradient(135deg,#ff6a00,#ee0979);}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform 0.3s;}
+.tog.on::after{transform:translateX(18px);}
+
+/* Series fields */
+.series-fields{display:none;}
+.series-fields.show{display:block;}
+
+/* Style switcher */
+.style-btns{display:flex;gap:5px;}
+.sbtn{flex:1;padding:8px 4px;border:1px solid rgba(255,255,255,0.08);border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;transition:all 0.2s;text-align:center;line-height:1.4;}
+.sbtn:hover{border-color:var(--orange);color:var(--orange);}
+.sbtn.on{background:linear-gradient(135deg,#ff6a00,#ee0979);border-color:transparent;color:#fff;}
+
+/* Poster input area */
+.poster-area{display:flex;flex-direction:column;gap:8px;}
+.poster-tabs{display:flex;gap:4px;margin-bottom:4px;}
+.ptab{flex:1;padding:6px;border:1px solid rgba(255,255,255,0.08);border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-align:center;transition:all 0.2s;}
+.ptab.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+.ptab-panel{display:none;}
+.ptab-panel.show{display:block;}
+
+/* File upload box */
+.ubox{border:2px dashed rgba(255,106,0,0.3);border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all 0.3s;position:relative;background:rgba(255,106,0,0.02);}
+.ubox:hover{border-color:var(--orange);background:rgba(255,106,0,0.05);}
+.ubox input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.ubox-icon{font-size:24px;}
+.ubox-text{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;}
+.ubox-text b{color:var(--orange);}
+
+/* URL input */
+.url-row{display:flex;gap:6px;}
+.url-row input{flex:1;}
+.url-btn{padding:7px 12px;background:var(--orange);border:none;border-radius:7px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}
+
+/* Thumb preview */
+.thumb-wrap{position:relative;margin-top:8px;border-radius:8px;overflow:hidden;display:none;}
+.thumb-wrap img{width:100%;height:80px;object-fit:cover;display:block;}
+.thumb-clear{position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.8);border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;}
+
+/* URL status */
+.url-status{font-size:10px;margin-top:5px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;}
+.url-status.ok{color:#4caf50;}
+.url-status.err{color:#f44336;}
+.url-status.loading{color:var(--orange);}
+
+/* Buttons */
+.dl-btn{display:block;width:calc(100% - 26px);margin:13px 13px 0;padding:13px;background:linear-gradient(135deg,#ff6a00,#ee0979);border:none;border-radius:10px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all 0.3s;box-shadow:0 4px 20px rgba(255,106,0,0.4);}
+.dl-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,106,0,0.6);}
+.dl-btn:disabled{opacity:0.6;transform:none;cursor:not-allowed;}
+.cp-btn{display:block;width:calc(100% - 26px);margin:7px 13px 0;padding:9px;border:1px solid rgba(255,106,0,0.35);border-radius:10px;background:transparent;color:var(--orange);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all 0.2s;}
+.cp-btn:hover{background:rgba(255,106,0,0.08);}
+
+/* PREVIEW */
+.preview-area{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px;background:radial-gradient(ellipse at center,#13102a 0%,#060610 70%);overflow:hidden;position:relative;}
+.plabel{font-family:'Rajdhani',sans-serif;font-size:10px;color:var(--muted);letter-spacing:3px;flex-shrink:0;}
+.card-outer{flex:1;display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden;}
+.card-wrap{overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.9),0 0 0 1px rgba(255,255,255,0.07);transform-origin:center center;flex-shrink:0;}
+.snote{font-family:'Rajdhani',sans-serif;font-size:10px;color:var(--muted);letter-spacing:2px;flex-shrink:0;}
+
+/* CAPTION PRESETS */
+.preset-cats{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.pcat{padding:4px 10px;border-radius:20px;font-size:10px;cursor:pointer;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);color:#888;transition:all 0.2s;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px;}
+.pcat:hover{border-color:var(--orange);color:var(--orange);}
+.pcat.on{background:linear-gradient(135deg,#ff6a00,#ee0979);border-color:transparent;color:#fff;}
+.preset-list{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow-y:auto;padding-right:2px;}
+.preset-list::-webkit-scrollbar{width:3px;}
+.preset-list::-webkit-scrollbar-thumb{background:rgba(255,106,0,0.3);border-radius:2px;}
+.preset-item{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:9px;padding:9px 11px;cursor:pointer;transition:all 0.2s;position:relative;}
+.preset-item:hover{border-color:var(--orange);background:rgba(255,106,0,0.06);}
+.preset-text{font-size:11px;color:#aaa;line-height:1.6;white-space:pre-wrap;font-family:'Hind Siliguri',sans-serif;}
+.preset-copy-hint{font-size:9px;color:var(--orange);font-family:'Rajdhani',sans-serif;letter-spacing:1px;margin-top:4px;opacity:0;}
+.preset-item:hover .preset-copy-hint{opacity:1;}
+.preset-copied{position:absolute;top:6px;right:6px;font-size:9px;background:var(--orange);color:#fff;padding:2px 7px;border-radius:8px;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px;opacity:0;transition:opacity 0.3s;}
+.preset-copied.show{opacity:1;}
+
+/* ══════════════════════════════════════
+   THE CARD — 1080×1080
+══════════════════════════════════════ */
+#card{width:1080px;height:1080px;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Hind Siliguri',sans-serif;}
+
+/* POSTER */
+.cp{width:100%;height:540px;position:relative;overflow:hidden;flex-shrink:0;}
+.cp-img-el{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:none;image-rendering:auto;}
+.cp-ph{position:absolute;inset:0;background:linear-gradient(160deg,#1a1a2e,#0f0f22,#080818);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.cp-ph-icon{font-size:90px;opacity:0.12;}
+.cp-ph-text{font-family:'Rajdhani',sans-serif;font-size:18px;letter-spacing:10px;color:rgba(255,255,255,0.1);text-transform:uppercase;}
+.cp-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,transparent 15%,rgba(0,0,0,0.5) 100%);pointer-events:none;z-index:2;}
+.cp-sides{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0.35) 0%,transparent 20%,transparent 80%,rgba(0,0,0,0.35) 100%);pointer-events:none;z-index:2;}
+.cp-grad{position:absolute;bottom:0;left:0;right:0;height:320px;pointer-events:none;z-index:3;}
+.cp-divider{position:absolute;bottom:0;left:0;right:0;height:4px;z-index:7;}
+.cp-adult{position:absolute;top:24px;left:24px;background:linear-gradient(135deg,#b71c1c,#ff1744);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:34px;padding:8px 20px;border-radius:10px;letter-spacing:3px;display:none;box-shadow:0 6px 24px rgba(183,28,28,0.8);z-index:6;}
+.cp-type-badge{position:absolute;top:24px;right:24px;font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;letter-spacing:3px;padding:10px 26px;border-radius:40px;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.7);z-index:6;}
+.cp-heading{position:absolute;bottom:26px;left:0;right:0;padding:0 34px;z-index:5;}
+.cp-heading-txt{font-family:'Hind Siliguri',sans-serif;font-size:90px;font-weight:700;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,0.9),0 4px 24px rgba(0,0,0,1),0 0 70px rgba(0,0,0,0.9);}
+
+/* INFO */
+.ci{flex:1;display:flex;flex-direction:column;padding:20px 24px 22px;gap:14px;position:relative;overflow:hidden;}
+.ci-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.ci-blob{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(80px);opacity:0.16;top:-180px;right:-100px;}
+.ci-blob2{position:absolute;width:280px;height:280px;border-radius:50%;filter:blur(60px);opacity:0.10;bottom:-60px;left:60px;}
+.ci-scanlines{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.012) 0px,rgba(255,255,255,0.012) 1px,transparent 1px,transparent 40px);}
+
+/* 2x2 grid */
+.ci-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:13px;flex:1;position:relative;z-index:1;}
+.ci-box{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.07);border-left:5px solid;border-radius:18px;padding:20px 20px 20px 18px;display:flex;align-items:center;gap:16px;overflow:hidden;position:relative;}
+.ci-box::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.04) 0%,transparent 55%);border-radius:inherit;pointer-events:none;}
+.ci-box-icon{font-size:62px;flex-shrink:0;line-height:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.5));}
+.ci-box-text{overflow:hidden;flex:1;min-width:0;}
+.ci-box-lbl{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,0.48);text-transform:uppercase;line-height:1;margin-bottom:7px;white-space:nowrap;}
+.ci-box-val{font-family:'Hind Siliguri',sans-serif;font-size:54px;font-weight:700;color:#fff;line-height:1.18;word-break:break-word;}
+
+/* BRAND BAR */
+.ci-brand{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);height:128px;flex-shrink:0;}
+.brand-left{display:flex;flex-direction:column;justify-content:center;}
+.brand-name{font-family:'Bebas Neue',sans-serif;font-size:72px;letter-spacing:9px;line-height:1;}
+.brand-tag{font-family:'Rajdhani',sans-serif;font-size:26px;letter-spacing:2px;color:rgba(255,255,255,0.32);margin-top:3px;}
+.brand-center{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;}
+.brand-cta{font-family:'Hind Siliguri',sans-serif;font-size:34px;font-weight:700;color:rgba(255,255,255,0.82);white-space:nowrap;text-shadow:0 2px 12px rgba(0,0,0,0.6);}
+.brand-cta-icon{font-size:50px;line-height:1;}
+.brand-right{width:64px;}
+
+/* ══ STYLE 2 — SPLIT ══ */
+#card.style2{flex-direction:row;}
+#card.style2 .cp{width:460px;height:1080px;flex-shrink:0;}
+#card.style2 .cp-grad{height:100% !important;top:0;background:linear-gradient(to right,transparent 0%,rgba(0,0,0,0.6) 100%) !important;}
+#card.style2 .cp-sides{display:none;}
+#card.style2 .cp-heading{bottom:40px;top:auto;transform:none;padding:0 20px;}
+#card.style2 .cp-heading-txt{font-size:60px;}
+#card.style2 .ci{padding:28px 22px 24px;gap:12px;flex:1;}
+#card.style2 .ci-grid{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:10px;}
+#card.style2 .ci-box{padding:14px 16px;border-radius:14px;}
+#card.style2 .ci-box-icon{font-size:38px;}
+#card.style2 .ci-box-lbl{font-size:20px;margin-bottom:4px;}
+#card.style2 .ci-box-val{font-size:36px;}
+#card.style2 .ci-brand{height:106px;}
+#card.style2 .brand-name{font-size:50px;letter-spacing:6px;}
+#card.style2 .brand-tag{font-size:18px;}
+#card.style2 .brand-cta{font-size:26px;}
+#card.style2 .brand-cta-icon{font-size:38px;}
+#card.style2 .cp-divider{display:none;}
+#card.style2 .cp::after{content:'';position:absolute;top:0;right:0;width:4px;height:100%;z-index:8;}
+
+/* ══ STYLE 3 — CINEMATIC ══ */
+#card.style3 .cp{height:650px;}
+#card.style3 .cp-heading{bottom:120px;}
+#card.style3 .cp-heading-txt{font-size:112px;}
+#card.style3 .cp-grad{height:480px;}
+#card.style3 .ci{padding:0 50px 36px;gap:0;justify-content:flex-end;}
+#card.style3 .ci-deco{display:none;}
+#card.style3 .ci-grid{display:none !important;}
+#card.style3 .ci-minimal{display:flex !important;gap:0;align-items:center;justify-content:space-between;position:relative;z-index:2;padding:26px 0;border-top:2px solid rgba(255,255,255,0.18);border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:26px;}
+#card.style3 .ci-mini-item{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;}
+#card.style3 .ci-mini-sep{width:2px;height:80px;background:rgba(255,255,255,0.12);}
+#card.style3 .ci-mini-lbl{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,0.45);text-transform:uppercase;}
+#card.style3 .ci-mini-val{font-family:'Hind Siliguri',sans-serif;font-size:52px;font-weight:700;color:#fff;text-align:center;}
+#card.style3 .ci-brand{height:118px;border-top:none;padding-top:0;flex-shrink:0;}
+#card.style3 .brand-name{font-size:78px;letter-spacing:10px;}
+#card.style3 .brand-tag{font-size:26px;}
+#card.style3 .brand-cta{font-size:36px;}
+#card.style3 .brand-cta-icon{font-size:52px;}
+
+/* hide minimal row by default */
+.ci-minimal{display:none;}
+
+@media(max-width:700px){.layout{grid-template-columns:1fr;height:auto;}.preview-area{min-height:60vw;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="tlogo">🎬 CINEFLIX GENERATOR V14</div>
+    <div class="tsub">3 STYLES · URL POSTER · CAPTION PRESETS · MAX HD</div>
+  </div>
+  <div style="font-size:20px;">🎬</div>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+  <!-- POSTER -->
+  <div class="sec">
+    <div class="sec-title">🖼️ Poster</div>
+    <div class="poster-tabs">
+      <button class="ptab on" onclick="switchPTab('upload',this)">📁 Upload</button>
+      <button class="ptab"    onclick="switchPTab('url',this)">🔗 URL Link</button>
+    </div>
+
+    <!-- Upload tab -->
+    <div class="ptab-panel show" id="ptab-upload">
+      <div class="ubox">
+        <input type="file" accept="image/*" onchange="loadFile(this)">
+        <div class="ubox-icon">📸</div>
+        <div class="ubox-text">Tap করে poster বেছে নাও<br><b>যেকোনো ছবি সরাসরি load হবে</b></div>
+      </div>
+    </div>
+
+    <!-- URL tab -->
+    <div class="ptab-panel" id="ptab-url">
+      <div class="f">
+        <label>Image URL দাও</label>
+        <div class="url-row">
+          <input type="text" id="f-imgurl" placeholder="https://...jpg বা .png" oninput="urlChanged()">
+          <button class="url-btn" onclick="loadUrl()">Load</button>
+        </div>
+        <div class="url-status" id="url-status"></div>
+      </div>
+    </div>
+
+    <!-- Thumb preview -->
+    <div class="thumb-wrap" id="thumb-wrap">
+      <img id="thumb-img" alt="">
+      <button class="thumb-clear" onclick="clearPoster()">✕</button>
+    </div>
+  </div>
+
+  <!-- CARD STYLE -->
+  <div class="sec">
+    <div class="sec-title">🎨 Card Style</div>
+    <div class="style-btns">
+      <button class="sbtn on" onclick="setCardStyle(1,this)">📱 Style 1<br><small>Classic</small></button>
+      <button class="sbtn"    onclick="setCardStyle(2,this)">🖼️ Style 2<br><small>Split</small></button>
+      <button class="sbtn"    onclick="setCardStyle(3,this)">🎬 Style 3<br><small>Cinematic</small></button>
+    </div>
+  </div>
+
+  <!-- HEADING -->
+  <div class="sec">
+    <div class="sec-title">📢 Heading</div>
+    <div class="pills">
+      <div class="pill on" onclick="setPill(this,'f-head','আজকের মুভি আপডেট!')">মুভি আপডেট</div>
+      <div class="pill"    onclick="setPill(this,'f-head','নতুন সিরিজ এসেছে! 🔥')">নতুন সিরিজ</div>
+      <div class="pill"    onclick="setPill(this,'f-head','নতুন এপিসোড! ⚡')">এপিসোড</div>
+      <div class="pill"    onclick="setPill(this,'f-head','হট রিলিজ! 🔥')">হট রিলিজ</div>
+      <div class="pill"    onclick="setPill(this,'f-head','এক্সক্লুসিভ কন্টেন্ট! 💎')">এক্সক্লুসিভ</div>
+      <div class="pill"    onclick="setPill(this,'f-head','আজকের বেস্ট পিক! ⭐')">বেস্ট পিক</div>
+      <div class="pill"    onclick="setPill(this,'f-head','আজকের সিরিজ আপডেট!')">সিরিজ আপডেট</div>
+    </div>
+    <input type="text" id="f-head" value="আজকের মুভি আপডেট!" oninput="upd()">
+  </div>
+
+  <!-- CONTENT TYPE -->
+  <div class="sec">
+    <div class="sec-title">📺 Content Type</div>
+    <div class="tbtns">
+      <button class="tbtn on" onclick="setType('Movie','🎬',this,false)">🎬 Movie</button>
+      <button class="tbtn"    onclick="setType('Series','📺',this,true)">📺 Series</button>
+      <button class="tbtn"    onclick="setType('Episode','🎞️',this,true)">🎞️ Episode</button>
+      <button class="tbtn"    onclick="setType('Short','⚡',this,false)">⚡ Short</button>
+    </div>
+  </div>
+
+  <!-- CONTENT INFO -->
+  <div class="sec">
+    <div class="sec-title">🎬 Content Info</div>
+    <div class="f">
+      <label>নাম (Title)</label>
+      <input type="text" id="f-name" value="NEON NOIR" oninput="upd()">
+    </div>
+    <div class="f">
+      <label>জনরা (Genre)</label>
+      <div class="pills">
+        <div class="pill on" onclick="setPill(this,'f-genre','অ্যাকশন / থ্রিলার')">অ্যাকশন</div>
+        <div class="pill"    onclick="setPill(this,'f-genre','রোমান্স / ড্রামা')">রোমান্স</div>
+        <div class="pill"    onclick="setPill(this,'f-genre','কমেডি')">কমেডি</div>
+        <div class="pill"    onclick="setPill(this,'f-genre','হরর / সাসপেন্স')">হরর</div>
+        <div class="pill"    onclick="setPill(this,'f-genre','সায়েন্স ফিকশন')">Sci-Fi</div>
+        <div class="pill"    onclick="setPill(this,'f-genre','ক্রাইম / মিস্ট্রি')">ক্রাইম</div>
+        <div class="pill"    onclick="setPill(this,'f-genre','অ্যানিমেশন')">Animation</div>
+        <div class="pill"    onclick="setPill(this,'f-genre','অ্যাডভেঞ্চার')">Adventure</div>
+      </div>
+      <input type="text" id="f-genre" value="অ্যাকশন / থ্রিলার" oninput="upd()">
+    </div>
+
+    <div class="series-fields" id="series-fields">
+      <div class="g2">
+        <div class="f">
+          <label>📺 Season</label>
+          <div class="pills">
+            <div class="pill on" onclick="setPill(this,'f-season','S01')">S01</div>
+            <div class="pill"    onclick="setPill(this,'f-season','S02')">S02</div>
+            <div class="pill"    onclick="setPill(this,'f-season','S03')">S03</div>
+            <div class="pill"    onclick="setPill(this,'f-season','S04')">S04</div>
+            <div class="pill"    onclick="setPill(this,'f-season','S05')">S05</div>
+          </div>
+          <input type="text" id="f-season" value="S01" oninput="upd()">
+        </div>
+        <div class="f">
+          <label>🎞️ Episode</label>
+          <div class="pills">
+            <div class="pill on" onclick="setPill(this,'f-ep','E01')">E01</div>
+            <div class="pill"    onclick="setPill(this,'f-ep','E02')">E02</div>
+            <div class="pill"    onclick="setPill(this,'f-ep','E03')">E03</div>
+            <div class="pill"    onclick="setPill(this,'f-ep','E05')">E05</div>
+            <div class="pill"    onclick="setPill(this,'f-ep','E10')">E10</div>
+          </div>
+          <input type="text" id="f-ep" value="E01" oninput="upd()">
+        </div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="f">
+        <label>⭐ IMDb</label>
+        <div class="pills">
+          <div class="pill"    onclick="setPill(this,'f-rating','9.0/10')">9.0</div>
+          <div class="pill"    onclick="setPill(this,'f-rating','8.5/10')">8.5</div>
+          <div class="pill on" onclick="setPill(this,'f-rating','8.1/10')">8.1</div>
+          <div class="pill"    onclick="setPill(this,'f-rating','7.5/10')">7.5</div>
+          <div class="pill"    onclick="setPill(this,'f-rating','7.0/10')">7.0</div>
+          <div class="pill"    onclick="setPill(this,'f-rating','N/A')">N/A</div>
+        </div>
+        <input type="text" id="f-rating" value="8.1/10" oninput="upd()">
+      </div>
+      <div class="f">
+        <label>🌐 ভাষা</label>
+        <div class="pills">
+          <div class="pill on" onclick="setPill(this,'f-lang','ইংরেজি')">ইংরেজি</div>
+          <div class="pill"    onclick="setPill(this,'f-lang','বাংলা')">বাংলা</div>
+          <div class="pill"    onclick="setPill(this,'f-lang','হিন্দি')">হিন্দি</div>
+          <div class="pill"    onclick="setPill(this,'f-lang','বাং+হিন্দি')">বাং+হিন</div>
+          <div class="pill"    onclick="setPill(this,'f-lang','কোরিয়ান')">কোরিয়ান</div>
+          <div class="pill"    onclick="setPill(this,'f-lang','জাপানিজ')">জাপানিজ</div>
+        </div>
+        <input type="text" id="f-lang" value="ইংরেজি" oninput="upd()">
+      </div>
+    </div>
+  </div>
+
+  <!-- 18+ -->
+  <div class="sec">
+    <div class="sec-title">🔞 Adult Content</div>
+    <div class="trow">
+      <span class="trow-label">18+ Badge দেখাও</span>
+      <div class="tog" id="adult-tog" onclick="toggleAdult()"></div>
+    </div>
+  </div>
+
+  <!-- THEME -->
+  <div class="sec">
+    <div class="sec-title">🎨 Color Theme</div>
+    <div class="tdots">
+      <div class="tdot on" style="background:linear-gradient(135deg,#ff6a00,#f5c518)" onclick="setTheme('gold',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#0d47a1,#42a5f5)" onclick="setTheme('blue',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#880e4f,#f06292)" onclick="setTheme('pink',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#1b5e20,#69f0ae)" onclick="setTheme('green',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#4a148c,#ce93d8)" onclick="setTheme('purple',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#b71c1c,#ff5252)" onclick="setTheme('red',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#006064,#00e5ff)" onclick="setTheme('cyan',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#e65100,#ffcc02)" onclick="setTheme('amber',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#1a237e,#7c4dff)" onclick="setTheme('indigo',this)"></div>
+      <div class="tdot"    style="background:linear-gradient(135deg,#004d40,#64ffda)" onclick="setTheme('teal',this)"></div>
+    </div>
+  </div>
+
+  <!-- BOT -->
+  <div class="sec">
+    <div class="sec-title">🔗 Telegram Bot/Channel</div>
+    <input type="text" id="f-bot" value="@Cinaflix_Streembot" oninput="upd()">
+    <div style="font-size:10px;color:var(--muted);margin-top:5px;">Caption copy করলে t.me/ link আসবে</div>
+  </div>
+
+  <!-- CAPTION PRESETS -->
+  <div class="sec">
+    <div class="sec-title">📋 Caption Presets</div>
+    <div class="preset-cats">
+      <div class="pcat on" onclick="showCat('hype',this)">🔥 Hype</div>
+      <div class="pcat"    onclick="showCat('chill',this)">😎 Chill</div>
+      <div class="pcat"    onclick="showCat('dramatic',this)">😱 Dramatic</div>
+      <div class="pcat"    onclick="showCat('romance',this)">💕 Romance</div>
+      <div class="pcat"    onclick="showCat('horror',this)">👻 Horror</div>
+      <div class="pcat"    onclick="showCat('action',this)">💥 Action</div>
+      <div class="pcat"    onclick="showCat('comedy',this)">😂 Comedy</div>
+      <div class="pcat"    onclick="showCat('scifi',this)">🚀 Sci-Fi</div>
+    </div>
+    <div class="preset-list" id="preset-list"></div>
+  </div>
+
+  <button class="dl-btn" onclick="dlCard()">⬇️ PNG DOWNLOAD</button>
+  <button class="cp-btn" onclick="copyCaption()">📋 Full Caption Copy করো</button>
+
+</div><!-- /sidebar -->
+
+<!-- PREVIEW -->
+<div class="preview-area" id="preview-area">
+  <div class="plabel">👁️ LIVE PREVIEW — 1080×1080</div>
+  <div class="card-outer" id="card-outer">
+    <div class="card-wrap" id="card-wrap">
+      <div id="card">
+
+        <div class="cp">
+          <div class="cp-ph" id="cp-ph">
+            <div class="cp-ph-icon">🎬</div>
+            <div class="cp-ph-text">Poster দাও</div>
+          </div>
+          <img class="cp-img-el" id="cp-img" alt="" crossorigin="anonymous">
+          <div class="cp-vignette"></div>
+          <div class="cp-sides"></div>
+          <div class="cp-grad" id="cp-grad"></div>
+          <div class="cp-divider" id="cp-divider"></div>
+          <div class="cp-adult" id="cp-adult">🔞 18+</div>
+          <div class="cp-type-badge" id="cp-type">🎬 MOVIE</div>
+          <div class="cp-heading">
+            <div class="cp-heading-txt" id="ci-head">আজকের মুভি আপডেট!</div>
+          </div>
+        </div>
+
+        <div class="ci" id="ci">
+          <div class="ci-deco">
+            <div class="ci-blob" id="ci-blob"></div>
+            <div class="ci-blob2" id="ci-blob2"></div>
+            <div class="ci-scanlines"></div>
+          </div>
+
+          <!-- Style 3 minimal row -->
+          <div class="ci-minimal" id="ci-minimal">
+            <div class="ci-mini-item">
+              <div class="ci-mini-lbl">জনরা</div>
+              <div class="ci-mini-val" id="cm-genre">অ্যাকশন</div>
+            </div>
+            <div class="ci-mini-sep"></div>
+            <div class="ci-mini-item">
+              <div class="ci-mini-lbl">IMDb</div>
+              <div class="ci-mini-val" id="cm-rating">8.1/10</div>
+            </div>
+            <div class="ci-mini-sep"></div>
+            <div class="ci-mini-item">
+              <div class="ci-mini-lbl">ভাষা</div>
+              <div class="ci-mini-val" id="cm-lang">ইংরেজি</div>
+            </div>
+          </div>
+
+          <div class="ci-grid">
+            <div class="ci-box" id="box-name">
+              <div class="ci-box-icon">🎬</div>
+              <div class="ci-box-text">
+                <div class="ci-box-lbl" id="lbl-name">মুভির নাম</div>
+                <div class="ci-box-val" id="cv-name">NEON NOIR</div>
+              </div>
+            </div>
+            <div class="ci-box" id="box-genre">
+              <div class="ci-box-icon">🎭</div>
+              <div class="ci-box-text">
+                <div class="ci-box-lbl">জনরা</div>
+                <div class="ci-box-val" id="cv-genre">অ্যাকশন / থ্রিলার</div>
+              </div>
+            </div>
+            <div class="ci-box" id="box-r">
+              <div class="ci-box-icon" id="box-r-icon">⭐</div>
+              <div class="ci-box-text">
+                <div class="ci-box-lbl" id="box-r-lbl">IMDb রেটিং</div>
+                <div class="ci-box-val" id="cv-r">8.1/10</div>
+              </div>
+            </div>
+            <div class="ci-box" id="box-lang">
+              <div class="ci-box-icon">🌐</div>
+              <div class="ci-box-text">
+                <div class="ci-box-lbl">ভাষা</div>
+                <div class="ci-box-val" id="cv-lang">ইংরেজি</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ci-brand">
+            <div class="brand-left">
+              <div class="brand-name" id="ci-bname">CINEFLIX</div>
+              <div class="brand-tag"  id="ci-btag">@Cinaflix_Streembot</div>
+            </div>
+            <div class="brand-center">
+              <div class="brand-cta">ক্লিক করুন</div>
+              <div class="brand-cta-icon">👇🏻</div>
+            </div>
+            <div class="brand-right"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <div class="snote" id="snote">📐 1080×1080px · PNG output</div>
+</div>
+
+</div>
+
+<script>
+/* ═══ THEMES ═══ */
+const T={
+  gold:  {bg:'#0f0d14',cb:'#0d0b12',blob:'#ff6a00',a2:'#f5c518',badge:'linear-gradient(135deg,#ff6a00,#ee0979)',grad:'#0f0d14',acc:'#f5c518',rb:'#ff6a00',glow:'#ff8c00'},
+  blue:  {bg:'#090e1c',cb:'#080c18',blob:'#1565c0',a2:'#42a5f5',badge:'linear-gradient(135deg,#0d47a1,#42a5f5)',grad:'#090e1c',acc:'#64b5f6',rb:'#1e88e5',glow:'#42a5f5'},
+  pink:  {bg:'#130810',cb:'#100610',blob:'#880e4f',a2:'#f06292',badge:'linear-gradient(135deg,#880e4f,#f06292)',grad:'#130810',acc:'#f48fb1',rb:'#e91e8c',glow:'#f06292'},
+  green: {bg:'#07130a',cb:'#060f08',blob:'#1b5e20',a2:'#69f0ae',badge:'linear-gradient(135deg,#1b5e20,#69f0ae)',grad:'#07130a',acc:'#69f0ae',rb:'#2e7d32',glow:'#69f0ae'},
+  purple:{bg:'#0d0814',cb:'#0a0612',blob:'#4a148c',a2:'#ce93d8',badge:'linear-gradient(135deg,#4a148c,#ce93d8)',grad:'#0d0814',acc:'#ce93d8',rb:'#7b1fa2',glow:'#ce93d8'},
+  red:   {bg:'#130808',cb:'#100606',blob:'#b71c1c',a2:'#ff5252',badge:'linear-gradient(135deg,#b71c1c,#ff5252)',grad:'#130808',acc:'#ff5252',rb:'#c62828',glow:'#ff5252'},
+  cyan:  {bg:'#050e10',cb:'#040c0e',blob:'#006064',a2:'#00e5ff',badge:'linear-gradient(135deg,#006064,#00e5ff)',grad:'#050e10',acc:'#00e5ff',rb:'#00838f',glow:'#00e5ff'},
+  amber: {bg:'#120d05',cb:'#100b04',blob:'#e65100',a2:'#ffcc02',badge:'linear-gradient(135deg,#e65100,#ffcc02)',grad:'#120d05',acc:'#ffcc02',rb:'#ef6c00',glow:'#ffcc02'},
+  indigo:{bg:'#080614',cb:'#060412',blob:'#1a237e',a2:'#7c4dff',badge:'linear-gradient(135deg,#1a237e,#7c4dff)',grad:'#080614',acc:'#7c4dff',rb:'#283593',glow:'#7c4dff'},
+  teal:  {bg:'#041010',cb:'#030d0d',blob:'#004d40',a2:'#64ffda',badge:'linear-gradient(135deg,#004d40,#64ffda)',grad:'#041010',acc:'#64ffda',rb:'#00695c',glow:'#64ffda'},
+};
+let curTheme='gold', curType='Movie', curEmoji='🎬', isAdult=false, isSeries=false, curCardStyle=1;
+
+/* ═══ POSTER — FILE UPLOAD ═══ */
+function loadFile(inp){
+  const f=inp.files[0]; if(!f) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    setPosterSrc(e.target.result);
+  };
+  reader.readAsDataURL(f);
+  inp.value='';
+}
+
+/* ═══ POSTER — URL ═══ */
+let urlTimer=null;
+function urlChanged(){
+  clearTimeout(urlTimer);
+  document.getElementById('url-status').textContent='';
+}
+function loadUrl(){
+  const url=document.getElementById('f-imgurl').value.trim();
+  if(!url){return;}
+  const st=document.getElementById('url-status');
+  st.className='url-status loading'; st.textContent='⏳ Loading...';
+
+  // Use a proxy approach via Image object
+  const img=new Image();
+  img.crossOrigin='anonymous';
+  img.onload=()=>{
+    // Draw to canvas to get data URL (avoids taint)
+    const c=document.createElement('canvas');
+    c.width=img.naturalWidth; c.height=img.naturalHeight;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(img,0,0);
+    try{
+      const dataUrl=c.toDataURL('image/png');
+      setPosterSrc(dataUrl);
+      st.className='url-status ok'; st.textContent='✅ Loaded!';
+    }catch(e){
+      // CORS issue — use URL directly
+      setPosterSrc(url);
+      st.className='url-status ok'; st.textContent='✅ Loaded! (direct)';
+    }
+  };
+  img.onerror=()=>{
+    // Try direct
+    setPosterSrc(url);
+    st.className='url-status ok'; st.textContent='⚠️ Loaded (CORS limited)';
+  };
+  img.src=url;
+}
+
+function setPosterSrc(src){
+  const img=document.getElementById('cp-img');
+  img.onload=()=>{
+    img.style.display='block';
+    document.getElementById('cp-ph').style.display='none';
+    // Show thumb
+    const tw=document.getElementById('thumb-wrap');
+    document.getElementById('thumb-img').src=src;
+    tw.style.display='block';
+  };
+  img.onerror=()=>{
+    img.style.display='none';
+    document.getElementById('cp-ph').style.display='flex';
+  };
+  img.src=src;
+}
+
+function clearPoster(){
+  const img=document.getElementById('cp-img');
+  img.src=''; img.style.display='none';
+  document.getElementById('cp-ph').style.display='flex';
+  document.getElementById('thumb-wrap').style.display='none';
+  document.getElementById('f-imgurl').value='';
+  document.getElementById('url-status').textContent='';
+}
+
+function switchPTab(tab,btn){
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.ptab-panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('ptab-'+tab).classList.add('show');
+}
+
+/* ═══ CARD STYLE ═══ */
+function setCardStyle(n,btn){
+  curCardStyle=n;
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const card=document.getElementById('card');
+  card.classList.remove('style2','style3');
+  if(n===2) card.classList.add('style2');
+  if(n===3) card.classList.add('style3');
+  document.getElementById('ci-minimal').style.display=(n===3)?'flex':'none';
+  applyTheme();
+  scaleCard();
+}
+
+/* ═══ PREVIEW SCALE — fixed, no resize loop ═══ */
+function scaleCard(){
+  const outer=document.getElementById('card-outer');
+  const wrap=document.getElementById('card-wrap');
+  const ow=outer.clientWidth  || 400;
+  const oh=outer.clientHeight || 400;
+  const s=Math.min((ow-20)/1080,(oh-20)/1080,1);
+  wrap.style.width =(1080*s)+'px';
+  wrap.style.height=(1080*s)+'px';
+  const card=document.getElementById('card');
+  card.style.transform=`scale(${s})`;
+  card.style.transformOrigin='top left';
+  document.getElementById('snote').textContent=`📐 1080×1080px · scale ${Math.round(s*100)}% · PNG output`;
+}
+
+let _rsTO=null;
+window.addEventListener('resize',()=>{clearTimeout(_rsTO);_rsTO=setTimeout(scaleCard,100);});
+
+/* ═══ AUTO FONT SIZE ═══ */
+function autoSize(el,maxPx,minPx,safeCh){
+  const len=[...el.textContent].length;
+  if(len<=safeCh){el.style.fontSize=maxPx+'px';return;}
+  const size=Math.max(minPx,Math.floor(maxPx*Math.sqrt(safeCh/len)));
+  el.style.fontSize=size+'px';
+}
+
+/* ═══ CONTROLS ═══ */
+function setPill(el,fid,val){
+  el.parentElement.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById(fid).value=val;
+  upd();
+}
+function setType(t,em,btn,series){
+  curType=t; curEmoji=em; isSeries=series;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('series-fields').classList.toggle('show',series);
+  document.getElementById('lbl-name').textContent=series?'সিরিজের নাম':'মুভির নাম';
+  upd();
+}
+function toggleAdult(){
+  isAdult=!isAdult;
+  document.getElementById('adult-tog').classList.toggle('on',isAdult);
+  document.getElementById('cp-adult').style.display=isAdult?'flex':'none';
+}
+function setTheme(name,dot){
+  curTheme=name;
+  document.querySelectorAll('.tdot').forEach(d=>d.classList.remove('on'));
+  dot.classList.add('on');
+  applyTheme();
+}
+
+/* ═══ UPDATE ═══ */
+function upd(){
+  const head=document.getElementById('f-head').value;
+  document.getElementById('ci-head').textContent=head;
+  autoSize(document.getElementById('ci-head'),90,50,13);
+
+  const name=document.getElementById('f-name').value;
+  document.getElementById('cv-name').textContent=name;
+  autoSize(document.getElementById('cv-name'),54,26,10);
+
+  const genre=document.getElementById('f-genre').value;
+  document.getElementById('cv-genre').textContent=genre;
+  autoSize(document.getElementById('cv-genre'),54,26,10);
+
+  if(isSeries){
+    const s=document.getElementById('f-season').value||'S01';
+    const ep=document.getElementById('f-ep').value||'E01';
+    document.getElementById('box-r-icon').textContent='📺';
+    document.getElementById('box-r-lbl').textContent='Season • Episode';
+    const se=`${s} • ${ep}`;
+    document.getElementById('cv-r').textContent=se;
+    autoSize(document.getElementById('cv-r'),54,30,10);
+  } else {
+    const rating=document.getElementById('f-rating').value;
+    document.getElementById('box-r-icon').textContent='⭐';
+    document.getElementById('box-r-lbl').textContent='IMDb রেটিং';
+    document.getElementById('cv-r').textContent=rating;
+    autoSize(document.getElementById('cv-r'),54,32,10);
+  }
+
+  const lang=document.getElementById('f-lang').value;
+  document.getElementById('cv-lang').textContent=lang;
+  autoSize(document.getElementById('cv-lang'),54,26,10);
+
+  document.getElementById('ci-btag').textContent=document.getElementById('f-bot').value;
+
+  // Style 3 minimal row
+  document.getElementById('cm-genre').textContent=genre||'অ্যাকশন';
+  document.getElementById('cm-rating').textContent=document.getElementById('f-rating').value||'8.1/10';
+  document.getElementById('cm-lang').textContent=lang||'ইংরেজি';
+
+  applyTheme();
+  renderPresets();
+}
+
+/* ═══ APPLY THEME ═══ */
+function applyTheme(){
+  const t=T[curTheme];
+  document.getElementById('card').style.background=t.bg;
+  document.getElementById('ci').style.background=t.cb;
+  document.getElementById('ci-blob').style.background=t.blob;
+  document.getElementById('ci-blob2').style.background=t.a2;
+  document.getElementById('cp-grad').style.background=`linear-gradient(to bottom,transparent 0%,${t.grad}cc 55%,${t.grad} 100%)`;
+  document.getElementById('cp-divider').style.background=`linear-gradient(90deg,transparent 0%,${t.glow}aa 25%,${t.glow} 50%,${t.glow}aa 75%,transparent 100%)`;
+  document.getElementById('cp-divider').style.boxShadow=`0 0 12px 2px ${t.glow}66`;
+  const badge=document.getElementById('cp-type');
+  badge.style.background=t.badge;
+  badge.textContent=curEmoji+' '+curType.toUpperCase();
+  badge.style.boxShadow=`0 4px 20px rgba(0,0,0,0.7),0 0 12px ${t.glow}44`;
+  const head=document.getElementById('ci-head');
+  head.style.color=t.acc;
+  document.querySelectorAll('.ci-box').forEach(b=>b.style.borderLeftColor=t.rb);
+  const bn=document.getElementById('ci-bname');
+  bn.style.background=`linear-gradient(90deg,${t.blob},${t.acc})`;
+  bn.style.webkitBackgroundClip='text';
+  bn.style.webkitTextFillColor='transparent';
+  bn.style.backgroundClip='text';
+  document.querySelector('.ci-brand').style.borderTopColor=`${t.rb}55`;
+  // Style 2 vertical glow
+  let gs=document.getElementById('s2glow');
+  if(!gs){gs=document.createElement('style');gs.id='s2glow';document.head.appendChild(gs);}
+  gs.textContent=`#card.style2 .cp::after{background:linear-gradient(to bottom,transparent,${t.glow}bb 50%,transparent);box-shadow:0 0 20px 4px ${t.glow}55;}`;
+}
+
+/* ═══ DOWNLOAD ═══ */
+async function dlCard(){
+  const btn=document.querySelector('.dl-btn');
+  btn.textContent='⏳ Rendering...'; btn.disabled=true;
+  try{
+    await document.fonts.ready;
+    const card=document.getElementById('card');
+    const origImg=document.getElementById('cp-img');
+
+    // Build a clean off-screen clone at true 1080x1080
+    const clone=card.cloneNode(true);
+    clone.style.cssText='position:fixed;top:-9999px;left:-9999px;width:1080px;height:1080px;transform:none;z-index:-999;';
+    clone.className=card.className;
+
+    // Inject poster into clone
+    const cloneImg=clone.querySelector('#cp-img');
+    if(origImg && origImg.src && origImg.naturalWidth>0){
+      cloneImg.src=origImg.src;
+      cloneImg.style.display='block';
+      clone.querySelector('#cp-ph').style.display='none';
+    }
+    // Style 3 minimal row
+    const cloneMin=clone.querySelector('#ci-minimal');
+    if(cloneMin) cloneMin.style.display=(curCardStyle===3)?'flex':'none';
+
+    document.body.appendChild(clone);
+    await new Promise(r=>setTimeout(r,600));
+
+    const canvas=await html2canvas(clone,{
+      scale:2,
+      useCORS:true,
+      allowTaint:true,
+      width:1080,height:1080,
+      backgroundColor:T[curTheme].bg,
+      logging:false,
+      imageTimeout:30000,
+    });
+    document.body.removeChild(clone);
+
+    const a=document.createElement('a');
+    const n=document.getElementById('f-name').value||'cineflix';
+    a.download=`cineflix-${n.replace(/\s+/g,'-').toLowerCase()}.png`;
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+    btn.textContent='✅ Downloaded!';
+    setTimeout(()=>{btn.textContent='⬇️ PNG DOWNLOAD';btn.disabled=false;},2500);
+  }catch(err){
+    console.error(err);
+    btn.textContent='❌ Error! আবার try করো'; btn.disabled=false;
+  }
+}
+
+/* ═══ CAPTION ═══ */
+function copyCaption(){
+  const n=document.getElementById('f-name').value;
+  const g=document.getElementById('f-genre').value;
+  const r=document.getElementById('f-rating').value;
+  const l=document.getElementById('f-lang').value;
+  const bot=document.getElementById('f-bot').value.replace('@','').trim();
+  const link=bot.startsWith('t.me/')?`https://${bot}`:`https://t.me/${bot}`;
+  const ad=isAdult?'\n🔞 18+ Content Only':'';
+  const tp=curEmoji+' '+curType;
+  let seRow='';
+  if(isSeries){
+    const s=document.getElementById('f-season').value;
+    const ep=document.getElementById('f-ep').value;
+    seRow=`\n📺 Season/Ep: ${s} • ${ep}`;
+  }
+  const cap=`${tp}: ${n}\n━━━━━━━━━━━━━━━━\n🎭 জনরা: ${g}${seRow}\n⭐ IMDb: ${r}\n🌐 ভাষা: ${l}${ad}\n━━━━━━━━━━━━━━━━\n📥 Download করতে ক্লিক করুন 👇🏻\n${link}`;
+  navigator.clipboard.writeText(cap).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=cap; ta.style.cssText='position:fixed;opacity:0;';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+  const b=document.querySelector('.cp-btn');
+  b.textContent='✅ Copied!';
+  setTimeout(()=>{b.textContent='📋 Full Caption Copy করো';},2200);
+}
+
+/* ═══ CAPTION PRESETS ═══ */
+const PRESETS={
+  hype:[
+    `🔥 {NAME} এসে গেছে!\n💥 এই {TYPE} না দেখলে সত্যিই মিস করবে!\nএকবার শুরু করলে আর থামতে পারবে না 😤\n⭐ IMDb: {RATING} | 🌐 {LANG}\n👇 এখনই দেখো`,
+    `🚨 ALERT!\n{NAME} — এই {TYPE} টা এখন সবাই দেখছে!\nকেন দেখছে সেটা নিজে বুঝে নাও 😏\n⭐ {RATING} | {LANG}\n👇 App খোলো`,
+    `💣 {NAME}\nভাই এইটা দেখসো?? না দেখলে আজকেই দেখো!\n{GENRE} — একদম 🔥🔥🔥\n⭐ IMDb {RATING}\n👇 দেরি না করে App খোলো`,
+    `😤 {NAME} দেখে মাথা নষ্ট হয়ে গেছে!\nএত ভালো {TYPE} অনেকদিন আসেনি!\n🎭 {GENRE} | ⭐ {RATING}\n👇 তুমিও দেখো`,
+    `🏆 আজকের বেস্ট পিক!\n{NAME}\n{GENRE} lover দের জন্য এইটা must watch!\n⭐ {RATING} | 🌐 {LANG}\n👇 App এ দেখো`,
+    `⚡ Hot Release!\n{NAME} — এইটা দেখার পর অন্য {TYPE} ভালো লাগবে না!\nTrust me 😎\n⭐ {RATING}\n👇 এখনই দেখো`,
+    `🎯 {NAME}\nএই {TYPE} skip করলে পরে পস্তাবে!\n{GENRE} | IMDb {RATING} | {LANG}\n👇 App খোলো এখনই`,
+    `💥 বস লেভেলের {TYPE}!\n{NAME}\nএকটাও scene বাদ দেওয়ার উপায় নেই 😱\n⭐ {RATING} | {GENRE}\n👇 দেখো`,
+  ],
+  chill:[
+    `😌 আজকে রাতে কী দেখবে?\n{NAME} দেখো — একদম relaxing!\n{GENRE} | ⭐ {RATING} | {LANG}\n👇 App এ পাবে`,
+    `☕ চা নিয়ে বোসো\nআর চালু করো {NAME}\nআজকের জন্য perfect {TYPE} 😊\n⭐ {RATING}\n👇 App খোলো`,
+    `🛋️ আরামে দেখার মতো {TYPE}\n{NAME}\nWeekend এর জন্য perfect!\n⭐ {RATING} | {LANG}\n👇 দেখো`,
+    `😎 কোনো চাপ নেই, just enjoy করো\n{NAME} — {GENRE} lovers এর জন্য ✨\n⭐ {RATING}\n👇 App এ দেখো`,
+    `🌙 রাতে একটা ভালো {TYPE}?\n{NAME} দেখো!\n{GENRE} | ⭐ {RATING} | {LANG}\n👇 চালু করো`,
+    `✨ Mood ভালো করতে চাও?\n{NAME} — দেখলে মন ভালো হয়ে যাবে!\n{GENRE} | ⭐ {RATING}\n👇 App এ আছে`,
+    `🍿 Popcorn নিয়ে বোসো\n{NAME} চালু করো!\n⭐ {RATING} | {GENRE} | {LANG}\n👇 দেখো`,
+    `💆 Stress বেশি? {TYPE} দেখো!\n{NAME}\n{GENRE} | ⭐ {RATING}\n👇 App খোলো`,
+  ],
+  dramatic:[
+    `😱 {NAME}\nEnding দেখে চোখে পানি চলে আসবে!\n{GENRE} | ⭐ {RATING}\n👇 App এ দেখো`,
+    `🤯 MIND BLOWN!\n{NAME} দেখার পর ঘণ্টার পর চিন্তা করলাম!\n{GENRE} | ⭐ {RATING}\n👇 দেখো`,
+    `😭 এই {TYPE} দেখে কাঁদতে হবে!\n{NAME}\nEmotional journey যা ভোলা যাবে না...\n⭐ {RATING} | {LANG}\n👇 দেখো`,
+    `🔥 {NAME}\nজীবনে যা দেখেছ সব ভুলে যাও!\n{GENRE} | ⭐ {RATING}\n👇 App খোলো`,
+    `💔 {NAME}\nএকটা {TYPE} কীভাবে এত কষ্ট দিতে পারে? 😔\n⭐ {RATING} | {LANG}\n👇 দেখো`,
+    `🎭 {NAME}\nActing দেখে হাঁ হয়ে গেছি!\nএই {TYPE} একটা masterpiece!\n⭐ {RATING}\n👇 App এ দেখো`,
+    `⚡ {NAME} এর twist দেখে বাকরুদ্ধ!\nSpoiler দিস না!\n⭐ {RATING} | {GENRE}\n👇 চালু করো`,
+    `🌊 {NAME}\nএকটা emotional rollercoaster!\nReady থাকো... 😶\n⭐ {RATING}\n👇 দেখো`,
+  ],
+  romance:[
+    `💕 {NAME}\nদেখলে প্রেমে পড়তে ইচ্ছে করবে!\n{GENRE} | ⭐ {RATING}\n👇 Partner এর সাথে দেখো 😊`,
+    `❤️ আজকের romantic pick!\n{NAME}\nDate night এর জন্য perfect!\n⭐ {RATING} | {GENRE}\n👇 App এ দেখো`,
+    `🥰 {NAME}\nএত সুন্দর love story অনেকদিন দেখিনি!\n{GENRE} | ⭐ {RATING}\n👇 দেখো`,
+    `💝 {NAME}\nদেখার পর মনটা অনেক ভালো হবে!\n⭐ {RATING} | {LANG}\n👇 চালু করো`,
+    `🌹 Love in the air!\n{NAME} এর chemistry অসাধারণ!\n⭐ {RATING} | {GENRE}\n👇 App খোলো`,
+    `💞 {NAME}\nসত্যিকারের ভালোবাসা কেমন হয় দেখো!\n{GENRE} | ⭐ {RATING}\n👇 দেখো`,
+    `🫶 আজকের special pick!\n{NAME} হৃদয় ছুঁয়ে যাবে 💕\n⭐ {RATING}\n👇 App এ দেখো`,
+    `😍 {NAME}\nRomantic {TYPE} lover দের জন্য best!\n⭐ {RATING} | {LANG}\n👇 দেখো`,
+  ],
+  horror:[
+    `👻 সাহস থাকলে দেখো!\n{NAME}\nরাতে একা দেখবে না! 😨\n⭐ {RATING}\n👇 App এ দেখো`,
+    `😱 WARNING!\n{NAME} দেখার পর ঘুম আসবে না!\nReady আছো? 👀\n⭐ {RATING}\n👇 চালু করো`,
+    `🕷️ {NAME}\nদেখার জন্য lights on রেখো!\n⭐ {RATING} | {GENRE}\n👇 দেখো`,
+    `🌑 রাত ১২টার পর দেখো\n{NAME}\nDaytime এ মজা নেই 😏\n⭐ {RATING}\n👇 App খোলো`,
+    `💀 {NAME}\nHorror lover দের জন্য gift!\nVoy পাবে, enjoy করবে 🎃\n⭐ {RATING}\n👇 দেখো`,
+    `😨 {NAME} এর atmosphere অসাধারণ dark!\nকেউ একা দেখবে না! 👻\n⭐ {RATING}\n👇 App এ দেখো`,
+    `🔪 {NAME}\nThriller+Horror মিলিয়ে পাগলামি!\n⭐ {RATING} | {GENRE}\n👇 চালু করো`,
+    `🕯️ Dark এ বসো, headphone দাও\n{NAME} চালু করো...\n⭐ {RATING}\n👇 দেখো`,
+  ],
+  action:[
+    `💥 ACTION LOADED!\n{NAME} এর প্রতিটা scene আগুন! 🔥\n⭐ {RATING} | {GENRE}\n👇 দেখো`,
+    `🏃 Non-stop action!\n{NAME} — এক মিনিটও boring না!\n⭐ {RATING} | {GENRE}\n👇 App এ দেখো`,
+    `🎯 {NAME}\nAction lover দের জন্য must watch!\n⭐ {RATING} | {LANG}\n👇 চালু করো`,
+    `⚔️ {NAME}\nদেখলে adrenaline rush হবেই!\n{GENRE} | ⭐ {RATING}\n👇 App খোলো`,
+    `🚀 {NAME}\nSেরা action {TYPE} গুলোর একটা!\n⭐ {RATING} | {LANG}\n👇 দেখো`,
+    `💣 BOOM!\n{NAME} এর climax দেখলে চিৎকার করতে হবে!\n⭐ {RATING}\n👇 দেখো`,
+    `🥊 {NAME}\nAction+Thriller = Perfect combo!\nএই {TYPE} skip করা যাবে না 💪\n⭐ {RATING}\n👇 App এ দেখো`,
+    `🔫 {NAME}\nভাই এইটা দেখে হাত কামড়াইছি!\n{GENRE} | ⭐ {RATING}\n👇 চালু করো`,
+  ],
+  comedy:[
+    `😂 হাসতে হাসতে পেট ব্যাথা হবে!\n{NAME} দেখো!\n⭐ {RATING} | {GENRE}\n👇 App এ দেখো`,
+    `🤣 {NAME}\nMood খারাপ? দেখলেই ঠিক হবে!\n{GENRE} | ⭐ {RATING}\n👇 দেখো`,
+    `😄 আজকের fun pick!\n{NAME}\n⭐ {RATING} | {LANG}\n👇 চালু করো`,
+    `🎭 {NAME}\nপুরো পরিবার হাসবে!\n⭐ {RATING} | {GENRE}\n👇 App খোলো`,
+    `😆 {NAME}\nComedyর নামে masterpiece!\n⭐ {RATING} | {LANG}\n👇 দেখো`,
+    `🤪 {NAME}\nপাগলামি level এর comedy!\nHasতে হাসতে শেষ 😂\n⭐ {RATING}\n👇 App এ দেখো`,
+    `😝 {NAME}\nStress relief এর সেরা উপায়!\n{GENRE} | ⭐ {RATING}\n👇 চালু করো`,
+    `🎉 {NAME}\nWeekend mood set!\n⭐ {RATING} | {GENRE}\n👇 দেখো`,
+  ],
+  scifi:[
+    `🚀 {NAME}\nভবিষ্যতের দুনিয়া দেখতে চাও? 🌌\n⭐ {RATING} | {LANG}\n👇 App এ দেখো`,
+    `🌌 Mind-bending!\n{NAME} দেখার পর জীবন সম্পর্কে চিন্তা বদলে যাবে!\n⭐ {RATING}\n👇 দেখো`,
+    `👽 {NAME}\nSci-Fi lover দের dream {TYPE}!\n⭐ {RATING} | {LANG}\n👇 চালু করো`,
+    `🤖 {NAME}\nTech+Action+Drama = Perfect Sci-Fi!\n⭐ {RATING} | {GENRE}\n👇 App খোলো`,
+    `⚡ {NAME}\nVisual এবং story দুটোই অসাধারণ!\n⭐ {RATING} | {LANG}\n👇 দেখো`,
+    `🛸 {NAME}\nSpace+Mystery+Thriller!\nOther level এর experience 🚀\n⭐ {RATING}\n👇 App এ দেখো`,
+    `🔬 {NAME}\nScience fiction lover দের best pick!\n⭐ {RATING} | {GENRE}\n👇 চালু করো`,
+    `🌠 {NAME}\nদেখলে universe সম্পর্কে ভাবনা বদলে যাবে!\n⭐ {RATING}\n👇 দেখো`,
+  ],
+};
+let curCat='hype';
+
+function showCat(cat,el){
+  curCat=cat;
+  document.querySelectorAll('.pcat').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  renderPresets();
+}
+
+function renderPresets(){
+  const list=document.getElementById('preset-list');
+  const name=document.getElementById('f-name').value||'মুভির নাম';
+  const genre=document.getElementById('f-genre').value||'অ্যাকশন';
+  const rating=document.getElementById('f-rating').value||'8.0/10';
+  const lang=document.getElementById('f-lang').value||'ইংরেজি';
+  const type=curType||'Movie';
+  list.innerHTML='';
+  (PRESETS[curCat]||[]).forEach((tmpl,i)=>{
+    const text=tmpl.replace(/{NAME}/g,name).replace(/{GENRE}/g,genre).replace(/{RATING}/g,rating).replace(/{LANG}/g,lang).replace(/{TYPE}/g,type);
+    const item=document.createElement('div');
+    item.className='preset-item';
+    item.innerHTML=`<div class="preset-text">${text.replace(/\n/g,'<br>')}</div><div class="preset-copy-hint">👆 ট্যাপ করে copy করো</div><div class="preset-copied" id="pc-${i}">✅ COPIED!</div>`;
+    item.onclick=()=>{
+      navigator.clipboard.writeText(text).catch(()=>{
+        const ta=document.createElement('textarea');
+        ta.value=text;ta.style.cssText='position:fixed;opacity:0;';
+        document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+      });
+      const badge=document.getElementById(`pc-${i}`);
+      badge.classList.add('show');
+      setTimeout(()=>badge.classList.remove('show'),1800);
+    };
+    list.appendChild(item);
+  });
+}
+
+/* ═══ FONT PRELOAD ═══ */
+document.fonts.load("700 90px 'Hind Siliguri'");
+document.fonts.load("700 54px 'Hind Siliguri'");
+document.fonts.load("400 72px 'Bebas Neue'");
+document.fonts.load("700 30px 'Rajdhani'");
+
+upd();
+scaleCard();
+</script>
+</body>
+</html>
